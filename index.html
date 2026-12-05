@@ -6,10 +6,12 @@
 <title>원빈 ♥ 세빈 결혼합니다</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="원빈 ♥ 세빈 결혼합니다">
-<meta property="og:description" content="2027년 3월 14일 일요일 오후 1시 40분 · 더링크호텔 4층 플라자홀">
+<meta property="og:description" content="2027. 3. 14. 일요일 오후 1시 40분&#10;더링크호텔 4층 플라자홀">
 <meta property="og:image" content="https://vibecobin-dot.github.io/wedding/og.jpg">
+<meta property="og:image:width" content="960">
+<meta property="og:image:height" content="1200">
 <meta property="og:url" content="https://vibecobin-dot.github.io/wedding/">
-<meta name="description" content="2027년 3월 14일 일요일 오후 1시 40분 · 더링크호텔 4층 플라자홀">
+<meta name="description" content="2027. 3. 14. 일요일 오후 1시 40분&#10;더링크호텔 4층 플라자홀">
 <script src="./support.js"></script>
 </head>
 <body>
@@ -229,7 +231,7 @@
 </section>
 
 <section style="position:relative;padding:64px 32px 48px;text-align:center;display:flex;flex-direction:column;gap:28px;align-items:center">
-<button onClick="{{ share }}" style="position:relative;z-index:1;padding:12px 28px;border:1px solid #4a1f26;border-radius:999px;background:#4a1f26;color:#ffffff;font-size:13px;font-weight:600;letter-spacing:.08em;cursor:pointer" style-hover="background:#5e2a33">링크 복사</button>
+<div style="position:relative;z-index:1;display:flex;gap:8px;justify-content:center"><button onClick="{{ shareKakao }}" style="position:relative;z-index:1;padding:12px 22px;border:1px solid #4a1f26;border-radius:999px;background:#ffffff;color:#4a1f26;font-size:13px;font-weight:600;letter-spacing:.08em;cursor:pointer" style-hover="background:#f7f1f2">카카오톡 공유</button><button onClick="{{ share }}" style="position:relative;z-index:1;padding:12px 22px;border:1px solid #4a1f26;border-radius:999px;background:#4a1f26;color:#ffffff;font-size:13px;font-weight:600;letter-spacing:.08em;cursor:pointer" style-hover="background:#5e2a33">링크 복사</button></div>
 <div style="margin-top:36px;font-family:'Bodoni Moda',serif;font-size:10px;letter-spacing:.36em;color:#a3a5ab">WONBIN &amp; SEBIN · 2027</div>
 </section>
 
@@ -282,7 +284,9 @@ class Component extends DCLogic {
   lbList() { const g = document.querySelector('[data-screen-label="05 갤러리"]'); if (!g) return []; return Array.from(g.querySelectorAll('image-slot')).map(el => { const im = el.shadowRoot && el.shadowRoot.querySelector('img'); const src = el.getAttribute('data-full') || (im && im.currentSrc) || (im && im.src) || el.getAttribute('src') || ''; return src && !/^data:,?$/.test(src) ? src : ''; }).filter(Boolean).concat(this.vmList()); }
   lbGo(d) { this.setState(st => st.lb ? { lb: { ...st.lb, i: (st.lb.i + d + st.lb.list.length) % st.lb.list.length } } : null); }
   lbSet(open) { document.body.style.overflow = open ? 'hidden' : ''; }
+  loadKakao() { if (window.Kakao || document.getElementById('kakao-sdk')) return; const s = document.createElement('script'); s.id = 'kakao-sdk'; s.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js'; s.crossOrigin = 'anonymous'; s.onload = () => { try { if (!window.Kakao.isInitialized()) window.Kakao.init('e7dbeb208471f07d29d7898de8c35e61'); } catch (e) {} }; document.head.appendChild(s); }
   componentDidMount() {
+    this.loadKakao();
     this.onGalleryClick = e => { const slot = e.target.closest && e.target.closest('[data-screen-label="05 갤러리"] image-slot'); if (!slot) return; const im = slot.shadowRoot && slot.shadowRoot.querySelector('img'); const src = slot.getAttribute('data-full') || (im && (im.currentSrc || im.src)) || slot.getAttribute('src'); if (!src) return; const list = this.lbList(); let i = list.indexOf(src); if (i < 0) { list.unshift(src); i = 0; } this.lbSet(true); this.setState({ lb: { list, i } }); };
     document.addEventListener('click', this.onGalleryClick);
     this.onVm = e => { const el = e.target; if (!el || el.id !== 'vmTrack') return; const c = el.scrollLeft + el.clientWidth / 2; let i = 0, best = 1e9; el.querySelectorAll('[data-slide]').forEach((t, k) => { const d = Math.abs(t.offsetLeft + t.offsetWidth / 2 - c); if (d < best) { best = d; i = k; } }); if (i !== (this.state.vmI || 0)) this.setState({ vmI: i }); };
@@ -357,7 +361,7 @@ class Component extends DCLogic {
       groups, wlPeople, toast: s.toast,
       copyAddr: () => this.copy('서울특별시 구로구 경인로 610 더링크호텔 서울', '주소가 복사되었어요'),
       share: () => this.copy(this.inviteUrl(), '청첩장 링크가 복사되었어요'),
-      shareKakao: () => { const url = this.inviteUrl(); const data = { title: '노원빈 ♥ 장세빈 결혼합니다', text: '2027년 3월 14일 일요일 오후 1시 40분\n더링크호텔 4층 플라자홀', url }; if (navigator.share) { navigator.share(data).catch(() => {}); } else { this.copy(url, '링크를 복사했어요. 카카오톡 대화창에 붙여넣어 주세요'); } },
+      shareKakao: () => { const url = this.inviteUrl(); const K = window.Kakao; if (K && K.Share && K.isInitialized && K.isInitialized()) { try { const link = { mobileWebUrl: url, webUrl: url }; K.Share.sendDefault({ objectType: 'feed', content: { title: '원빈 ♥ 세빈 결혼합니다', description: '2027. 3. 14. 일요일 오후 1시 40분\n더링크호텔 4층 플라자홀', imageUrl: new URL('og.jpg', url).href, imageWidth: 960, imageHeight: 1200, link }, buttons: [{ title: '청첩장 보기', link }] }); return; } catch (e) {} } const data = { url }; if (navigator.share) { navigator.share(data).catch(() => {}); } else { this.copy(url, '링크를 복사했어요. 카카오톡 대화창에 붙여넣어 주세요'); } },
       contactOpen: s.contactOpen, openContact: () => this.setState({ contactOpen: true, contactSide: null }), openGroom: () => this.setState({ contactOpen: true, contactSide: 0 }), openBride: () => this.setState({ contactOpen: true, contactSide: 1 }), closeContact: () => this.setState({ contactOpen: false }),
       openTmap: e => { e.preventDefault(); const t0 = Date.now(); let gone = false; const vis = () => { if (document.hidden) gone = true; }; document.addEventListener('visibilitychange', vis); window.location.href = 'tmap://search?name=%EB%8D%94%EB%A7%81%ED%81%AC%ED%98%B8%ED%85%94%20%EC%84%9C%EC%9A%B8'; setTimeout(() => { document.removeEventListener('visibilitychange', vis); if (gone || document.hidden || Date.now() - t0 > 3000) return; const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent); window.location.href = ios ? 'https://apps.apple.com/kr/app/id431589174' : 'https://play.google.com/store/apps/details?id=com.skt.tmap.ku'; }, 1600); },
       groomTel: 'tel:' + telOf('groom'), brideTel: 'tel:' + telOf('bride'),
